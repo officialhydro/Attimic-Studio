@@ -1,164 +1,73 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { DemoTransformation } from './components/DemoTransformation';
-import { Portfolio } from './components/Portfolio';
-import { ProjectModal } from './components/ProjectModal';
-import { BusinessImpact } from './components/BusinessImpact';
-import { Services } from './components/Services';
-import { Industries } from './components/Industries';
-import { OfferPricing } from './components/OfferPricing';
-import { HowItWorks } from './components/HowItWorks';
-import { Ownership } from './components/Ownership';
-import { WhyAttimic } from './components/WhyAttimic';
-import { SpeedSection } from './components/SpeedSection';
-import { WhatsAppFeature } from './components/WhatsAppFeature';
-import { SocialProof } from './components/SocialProof';
-import { FAQ } from './components/FAQ';
-import { FinalCTA } from './components/FinalCTA';
 import { Footer } from './components/Footer';
-import { LeadModal } from './components/LeadModal';
-import { FloatingWhatsApp } from './components/FloatingWhatsApp';
-import { portfolioProjects } from './data/portfolioData';
-import type { PortfolioProject } from './types';
+import { ScrollToTop } from './components/ScrollToTop';
+import { HomePage } from './pages/HomePage';
+import { WorkPage } from './pages/WorkPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { ServicesPage } from './pages/ServicesPage';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
+import { AdminPage } from './pages/admin/AdminPage';
+import { useWebsiteSettings } from './hooks/useStudioData';
 
-export function App() {
-  const [darkMode, setDarkMode] = useState<boolean>(true);
-  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
-  const [leadModalOpen, setLeadModalOpen] = useState<boolean>(false);
-  const [leadModalNote, setLeadModalNote] = useState<string>('');
+function AppShell() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+  const { data: settings } = useWebsiteSettings();
 
-  // Handle dark mode class on <html>
   useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    if (settings.faviconUrl) {
+      let icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+      if (!icon) {
+        icon = document.createElement('link');
+        icon.setAttribute('rel', 'icon');
+        document.head.appendChild(icon);
+      }
+      icon.setAttribute('href', settings.faviconUrl);
     }
-  }, [darkMode]);
+  }, [settings.faviconUrl]);
 
-  const handleOpenLeadModal = (note?: string) => {
-    setLeadModalNote(note || '');
-    setLeadModalOpen(true);
-  };
-
-  const handleSelectProjectById = (id: string) => {
-    const proj = portfolioProjects.find((p) => p.id === id);
-    if (proj) {
-      setSelectedProject(proj);
-    }
-  };
-
-  const handleSelectProjectByName = (name: string) => {
-    const proj = portfolioProjects.find(
-      (p) => p.title.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(p.title.toLowerCase())
+  if (isAdminRoute) {
+    return (
+      <Routes>
+        <Route path="/admin/*" element={<AdminPage />} />
+      </Routes>
     );
-    if (proj) {
-      setSelectedProject(proj);
-    }
-  };
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#08090d] text-neutral-900 dark:text-neutral-100 selection:bg-sky-500/20 selection:text-sky-400">
-      
-      {/* Sticky Navigation */}
-      <Navbar
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-        onOpenLeadModal={handleOpenLeadModal}
-      />
-
-      {/* Main Page Flow */}
+    <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
+      <Navbar />
       <main className="flex-1">
-        {/* 1. Hero Section */}
-        <Hero
-          onOpenLeadModal={handleOpenLeadModal}
-          onSelectProject={handleSelectProjectById}
-        />
-
-        {/* 2. Free Demo Offer / Before-After Transformation */}
-        <DemoTransformation
-          onOpenLeadModal={handleOpenLeadModal}
-        />
-
-        {/* 3. Centerpiece Portfolio Gallery */}
-        <Portfolio
-          onSelectProject={handleSelectProjectById}
-          onOpenLeadModal={handleOpenLeadModal}
-        />
-
-        {/* 4. Business Impact Section (Discover -> Trust -> Understand -> Act -> Grow) */}
-        <BusinessImpact
-          onOpenLeadModal={handleOpenLeadModal}
-        />
-
-        {/* 5. Editorial Services Section */}
-        <Services
-          onOpenLeadModal={handleOpenLeadModal}
-        />
-
-        {/* 6. Industry-Specific Experience Design */}
-        <Industries
-          onSelectProjectByName={handleSelectProjectByName}
-          onOpenLeadModal={handleOpenLeadModal}
-        />
-
-        {/* 7. The Core Offer & Scope Pricing (Starting ₹2,000, One-time payment) */}
-        <OfferPricing
-          onOpenLeadModal={handleOpenLeadModal}
-        />
-
-        {/* 8. 4-Step Process: How It Works */}
-        <HowItWorks />
-
-        {/* 9. Full Website Ownership Flow */}
-        <Ownership />
-
-        {/* 10. Why Attimic (4 Principles) */}
-        <WhyAttimic />
-
-        {/* 11. Speed Section: As little as 3 days */}
-        <SpeedSection />
-
-        {/* 12. Free WhatsApp Integration Feature */}
-        <WhatsAppFeature
-          onOpenLeadModal={handleOpenLeadModal}
-        />
-
-        {/* 13. Transparent Social Proof Architecture */}
-        <SocialProof />
-
-        {/* 14. Comprehensive FAQ Accordion */}
-        <FAQ />
-
-        {/* 15. Final Conversion Section */}
-        <FinalCTA
-          onOpenLeadModal={handleOpenLeadModal}
-        />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/work" element={<WorkPage />} />
+          <Route path="/work/:id" element={<ProjectDetailPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
       </main>
-
-      {/* Footer */}
-      <Footer onOpenLeadModal={handleOpenLeadModal} />
-
-      {/* Interactive Project Detail Modal */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onOpenLeadModal={handleOpenLeadModal}
-      />
-
-      {/* Frictionless Short Lead Modal */}
-      <LeadModal
-        isOpen={leadModalOpen}
-        onClose={() => setLeadModalOpen(false)}
-        defaultNote={leadModalNote}
-      />
-
-      {/* Floating WhatsApp Action Button */}
-      <FloatingWhatsApp />
-
+      <Footer />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <ThemeProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <AppShell />
+        </BrowserRouter>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 

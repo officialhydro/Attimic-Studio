@@ -2,43 +2,33 @@ import type { FAQItem } from '../types';
 
 export const faqData: FAQItem[] = [
   {
-    question: 'How much does a website cost?',
-    answer: 'Websites start from ₹2,000 for a focused, high-converting presence. The final pricing depends on your specific scope, number of pages, custom features, and project requirements. You receive a transparent scope breakdown before any work begins, with zero hidden charges.'
+    question: 'What types of brands does ATTIMIC work with?',
+    answer:
+      'ATTIMIC works with modern product, e-commerce, luxury, beauty, fitness, food, fashion, and technology brands that want their advertising creatives and visual identity to stand out with a higher creative standard.',
   },
   {
-    question: 'Do I have to pay before seeing the website?',
-    answer: 'No. Attimic Web provides a personalized website demo first. You see how your business will look and function before spending a single rupee. Payment is required only after you review the demo, approve the concept, and decide you want us to build the complete website.'
+    question: 'Do you create both image and video advertisements?',
+    answer:
+      'Yes. We produce both high-impact static advertising images (for paid social, e-commerce, and launch campaigns) and engaging video advertisements (short-form social ads, product films, and launch videos).',
   },
   {
-    question: 'Is there a monthly fee?',
-    answer: 'No mandatory monthly agency fees. Your website is built and delivered through a one-time project payment. Any standard third-party services you choose to maintain (such as your own custom domain name e.g. .com/.in or independent hosting) are paid directly to the providers of your choice, keeping you completely independent.'
+    question: 'Can I request multiple creative variations?',
+    answer:
+      'Yes. Campaigns often require testing different hooks, compositions, or aspect ratios. We can deliver structured creative variations tailored to your target placements and campaign goals.',
   },
   {
-    question: 'Do I own the website?',
-    answer: 'Yes, 100%. Once your website is delivered and finalized, full ownership and handover are provided to you according to our agreed project terms. We never hold your code, domain, or digital assets hostage.'
+    question: 'Can you create creatives for social media campaigns?',
+    answer:
+      'Yes. Social media advertising is one of our core strengths. We design and format creatives specifically for vertical, square, and landscape feeds so your brand looks sharp everywhere it appears.',
   },
   {
-    question: 'How quickly can you build it?',
-    answer: 'We can deliver complete websites in as little as 3 days, provided the required content, business details, and media assets are submitted promptly and the project scope is clearly confirmed.'
+    question: 'How does the project process work?',
+    answer:
+      'Every project follows four clear stages: Discover (understanding your brand, product, and goals), Concept (developing the creative direction), Create (producing and refining the visuals), and Deliver (handing over finalized assets in your required formats).',
   },
   {
-    question: 'Can you redesign my existing website?',
-    answer: 'Yes. If your current website is outdated, slow on smartphones, or failing to convert visitors into phone calls and messages, we can execute a complete visual and conversion overhaul while preserving your existing domain and business reputation.'
+    question: 'How can I start a project?',
+    answer:
+      'Visit our Contact page and submit the project inquiry form with your brand details, service selection, timeline, and goals. We will review your brief and follow up to discuss the next steps.',
   },
-  {
-    question: 'Do you integrate WhatsApp?',
-    answer: 'Yes. Free direct WhatsApp integration is included with every website we design. When prospects visit your site, they can tap a button to start an instant WhatsApp conversation with your sales or reception team with pre-filled enquiry details.'
-  },
-  {
-    question: 'Can you build an e-commerce website?',
-    answer: 'Yes. We design high-converting e-commerce stores and visual product catalogs with mobile-friendly product displays, zoomable galleries, WhatsApp order workflows, and clean checkout options.'
-  },
-  {
-    question: 'What industries do you work with?',
-    answer: 'Attimic Web works across all business verticals. Local businesses (dental clinics, healthcare, restaurants, real estate, salons, gyms, contractors, retail) are a primary focus, but we also build for high-growth tech startups, e-commerce brands, professionals, and personal brands.'
-  },
-  {
-    question: 'How do I get started?',
-    answer: 'It takes 60 seconds: click any "Get Free Demo" button or message us directly on WhatsApp with a few basic details about your business. We will prepare your personalized website concept so you can see what Attimic Web can build for you before making any financial commitment.'
-  }
 ];

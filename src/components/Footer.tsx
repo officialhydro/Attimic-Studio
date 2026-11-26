@@ -1,166 +1,215 @@
-import React from 'react';
-import { ArrowUpRight, MessageCircle, Mail, MapPin, Globe } from 'lucide-react';
-import { openWhatsApp } from '../utils/whatsapp';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Mail, X } from 'lucide-react';
+import { AttimicLogo } from './AttimicLogo';
+import { siteConfig } from '../data/siteConfig';
+import { useWebsiteSettings } from '../hooks/useStudioData';
 
-interface FooterProps {
-  onOpenLeadModal: (note?: string) => void;
-}
+export function Footer() {
+  const { data: settings } = useWebsiteSettings();
+  const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
 
-export const Footer: React.FC<FooterProps> = ({ onOpenLeadModal }) => {
-  const scrollTo = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+  const socialItems = [
+    { label: 'Instagram', href: settings.instagramUrl },
+    { label: 'WhatsApp', href: siteConfig.contact.whatsappUrl },
+  ];
 
   return (
-    <footer className="bg-neutral-950 text-neutral-400 border-t border-neutral-800/80 pt-16 pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-neutral-800">
-          
-          {/* Brand Col */}
-          <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-700 flex items-center justify-center font-display font-bold text-sky-400">
-                <span>AW</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-display font-extrabold text-lg text-white tracking-tight leading-none">
-                  ATTIMIC <span className="font-medium text-neutral-400">WEB</span>
-                </span>
-                <span className="text-[9px] font-mono tracking-widest uppercase text-neutral-400 font-semibold mt-0.5">
-                  BY ATTIMIC STUDIO
-                </span>
+    <>
+      <footer className="bg-[#111318] dark:bg-[#0B0D11] text-[#F5F3ED] border-t border-white/10 rounded-t-[2rem] sm:rounded-t-[2.5rem] transition-colors duration-300">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6 py-12 sm:py-16">
+          {/* Grid: Brand full-width on mobile; Pages (left) + Services (right) side-by-side; Get in Touch below on mobile */}
+          <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-10 lg:gap-8">
+            {/* Brand Column */}
+            <div className="col-span-2 lg:col-span-4 space-y-4">
+              <Link
+                to="/"
+                className="inline-block"
+                aria-label="ATTIMIC Creative Studio Home"
+              >
+                <AttimicLogo size="md" className="[&_span]:text-[#F5F3ED]" />
+              </Link>
+
+              <p className="text-sm leading-relaxed text-[#F5F3ED]/65 max-w-xs">
+                {settings.tagline}
+              </p>
+
+              <div className="pt-1">
+                <Link
+                  to="/contact"
+                  className="btn-smooth group inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#C9F36B] text-[#111318] hover:bg-[#d5f788]"
+                >
+                  <span>Start a Project</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
               </div>
             </div>
 
-            <p className="text-sm text-neutral-300 max-w-sm leading-relaxed">
-              Premium websites for businesses that want to be taken seriously. One-time payment starting from ₹2,000. Free demo before payment.
-            </p>
+            {/* Pages Column (Left on mobile) */}
+            <div className="col-span-1 lg:col-span-2 space-y-3.5">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C9F36B]">
+                Pages
+              </h3>
+              <ul className="space-y-2 text-sm">
+                {[
+                  { label: 'Home', to: '/' },
+                  { label: 'Our Work', to: '/work' },
+                  { label: 'Services', to: '/services' },
+                  { label: 'About', to: '/about' },
+                  { label: 'Contact', to: '/contact' },
+                ].map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="text-[#F5F3ED]/85 hover:text-[#C9F36B] transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-            <div className="pt-2 flex flex-col gap-2 text-xs text-neutral-300 font-mono">
-              <span className="flex items-center gap-2">
-                <MapPin size={13} className="text-sky-400" />
-                Designing for clients across India & Worldwide
-              </span>
-              <span className="flex items-center gap-2">
-                <Mail size={13} className="text-sky-400" />
-                hello@attimic.com
-              </span>
+            {/* Services Column (Right beside Pages on mobile) */}
+            <div className="col-span-1 lg:col-span-3 space-y-3.5">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C9F36B]">
+                Services
+              </h3>
+              <ul className="space-y-2 text-sm">
+                {[
+                  { label: 'Image Advertising', to: '/services#image-advertising' },
+                  { label: 'Video Advertising', to: '/services#video-advertising' },
+                  { label: 'Product Creative', to: '/services#product-creative' },
+                  { label: 'Creative Direction', to: '/services#creative-direction' },
+                ].map((service) => (
+                  <li key={service.label}>
+                    <Link
+                      to={service.to}
+                      className="text-[#F5F3ED]/85 hover:text-[#C9F36B] transition-colors"
+                    >
+                      {service.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Get in Touch Column (Below Pages & Services on mobile) */}
+            <div className="col-span-2 lg:col-span-3 space-y-3.5 pt-2 lg:pt-0 border-t border-white/10 lg:border-t-0">
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C9F36B]">
+                Get in Touch
+              </h3>
+              <div className="space-y-3 text-sm">
+                <div>
+                  <a
+                    href={`mailto:${settings.contactEmail}`}
+                    className="inline-flex items-center gap-2 text-[#F5F3ED] hover:text-[#C9F36B] transition-colors break-all font-medium"
+                  >
+                    <Mail className="w-4 h-4 shrink-0 text-[#C9F36B]" />
+                    <span>{settings.contactEmail}</span>
+                  </a>
+                  {settings.isPlaceholderEmail && (
+                    <p className="mt-1 text-xs text-[#F5F3ED]/50">
+                      Placeholder email — configure before launch.
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {socialItems.map((social) =>
+                    social.href ? (
+                      <a
+                        key={social.label}
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-[#F5F3ED] hover:bg-[#C9F36B] hover:text-[#111318] transition-colors"
+                      >
+                        <span>{social.label}</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </a>
+                    ) : (
+                      <span
+                        key={social.label}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs bg-white/[0.06] border border-white/10 text-[#F5F3ED]/60"
+                      >
+                        <span>{social.label}</span>
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-white">
-              Navigation
-            </h4>
-            <ul className="space-y-2 text-xs font-medium">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('#work')}
-                  className="hover:text-sky-400 transition-colors"
-                >
-                  Work & Portfolio
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('#services')}
-                  className="hover:text-sky-400 transition-colors"
-                >
-                  Services
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('#industries')}
-                  className="hover:text-sky-400 transition-colors"
-                >
-                  Industries
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('#process')}
-                  className="hover:text-sky-400 transition-colors"
-                >
-                  Our Process
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('#pricing')}
-                  className="hover:text-sky-400 transition-colors"
-                >
-                  Pricing & Guarantee
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => scrollTo('#faq')}
-                  className="hover:text-sky-400 transition-colors"
-                >
-                  FAQ
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Connect & WhatsApp CTA */}
-          <div className="md:col-span-4 space-y-4">
-            <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-white">
-              Direct Contact
-            </h4>
-            <p className="text-xs text-neutral-300 leading-relaxed">
-              Skip traditional agency sales cycles. Connect with a design lead directly on WhatsApp and receive your custom concept in days.
+          {/* Bottom Bar */}
+          <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#F5F3ED]/55">
+            <p>
+              &copy; {settings.copyrightYear} {settings.businessName}. All rights reserved.
             </p>
-
-            <div className="pt-1 flex flex-col gap-2.5">
+            <div className="flex items-center gap-6">
               <button
                 type="button"
-                onClick={() => onOpenLeadModal('Footer CTA')}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-sky-400 hover:bg-sky-300 text-neutral-950 font-bold text-xs uppercase tracking-wider transition-all shadow-md"
+                onClick={() => setLegalModal('privacy')}
+                className="hover:text-[#F5F3ED] transition-colors cursor-pointer"
               >
-                <MessageCircle size={15} className="fill-current" />
-                <span>Get Free Demo</span>
-                <ArrowUpRight size={14} />
+                Privacy Policy
               </button>
-
               <button
                 type="button"
-                onClick={() => openWhatsApp("Hi Attimic Web, I'd like to ask a question regarding your web design services.")}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 text-xs font-semibold transition-colors"
+                onClick={() => setLegalModal('terms')}
+                className="hover:text-[#F5F3ED] transition-colors cursor-pointer"
               >
-                <span>Chat on WhatsApp</span>
+                Terms of Service
               </button>
             </div>
           </div>
-
         </div>
+      </footer>
 
-        {/* Bottom Copyright & Disclaimer */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-300">
-          <p>© 2026 Attimic Web. All rights reserved. A division of Attimic.</p>
-          <div className="flex items-center gap-4 text-[11px] font-mono">
-            <span>One-Time Website Payment</span>
-            <span>•</span>
-            <span>100% Client Ownership</span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <Globe size={11} className="text-sky-400" />
-              attimic.com
-            </span>
+      {/* Clean Legal Modal */}
+      {legalModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="legal-modal-title"
+          onClick={() => setLegalModal(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 sm:p-8 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h2 id="legal-modal-title" className="font-display text-xl font-bold text-[var(--text-primary)]">
+                {legalModal === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setLegalModal(null)}
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {legalModal === 'privacy'
+                ? 'ATTIMIC Creative Studio respects your privacy. Information submitted through our project inquiry form is used solely to review your creative brief and respond to your inquiry. Theme preferences are stored locally in your browser.'
+                : 'All creative concepts, visual studies, and sample portfolio assets displayed on this website are the intellectual property of ATTIMIC Creative Studio. Project deliverables, timelines, and usage rights are governed by individual client agreements.'}
+            </p>
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setLegalModal(null)}
+                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#111318] text-[#F5F3ED] dark:bg-[#C9F36B] dark:text-[#111318] cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
-
-      </div>
-    </footer>
+      )}
+    </>
   );
-};
+}

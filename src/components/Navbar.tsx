@@ -1,177 +1,152 @@
-import React, { useState, useEffect } from 'react';
-import { Sun, Moon, Menu, X, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { Menu, X, Sun, Moon, ArrowUpRight } from 'lucide-react';
+import { AttimicLogo } from './AttimicLogo';
+import { useTheme } from '../context/ThemeContext';
+import { useWebsiteSettings } from '../hooks/useStudioData';
 
-interface NavbarProps {
-  darkMode: boolean;
-  setDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
-  onOpenLeadModal: (defaultNote?: string) => void;
-}
+const NAV_ITEMS = [
+  { label: 'Home', to: '/' },
+  { label: 'Our Work', to: '/work' },
+  { label: 'Services', to: '/services' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
+];
 
-export const Navbar: React.FC<NavbarProps> = ({
-  darkMode,
-  setDarkMode,
-  onOpenLeadModal,
-}) => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navLinks = [
-    { label: 'Work', href: '#work' },
-    { label: 'Services', href: '#services' },
-    { label: 'Industries', href: '#industries' },
-    { label: 'Process', href: '#process' },
-    { label: 'Pricing', href: '#pricing' },
-    { label: 'FAQ', href: '#faq' },
-  ];
-
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+export function Navbar() {
+  const { theme, toggleTheme } = useTheme();
+  const { data: settings } = useWebsiteSettings();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? darkMode
-              ? 'bg-neutral-950/85 backdrop-blur-md border-b border-neutral-800/80 py-3 shadow-lg shadow-black/20'
-              : 'bg-white/90 backdrop-blur-md border-b border-neutral-200/90 py-3 shadow-sm'
-            : 'bg-transparent py-5'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            {/* Brand Logo */}
-            <a
-              href="#"
-              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg p-1"
-            >
-              <div className="w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-700/60 dark:border-neutral-600 flex items-center justify-center font-display font-bold text-sky-400 group-hover:border-sky-500 transition-colors shadow-inner">
-                <span className="text-base tracking-tighter">A</span>
-                <span className="text-[10px] text-sky-300 ml-[-2px]">W</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-display font-extrabold text-lg tracking-tight leading-none text-neutral-900 dark:text-white group-hover:text-sky-500 dark:group-hover:text-sky-400 transition-colors">
-                  ATTIMIC <span className="font-medium text-neutral-500 dark:text-neutral-400">WEB</span>
-                </span>
-                <span className="text-[9px] tracking-widest font-mono uppercase text-neutral-400 dark:text-neutral-500 font-semibold mt-0.5">
-                  BY ATTIMIC STUDIO
-                </span>
-              </div>
-            </a>
-
-            {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center gap-1 lg:gap-2 bg-neutral-100/70 dark:bg-neutral-900/60 border border-neutral-200/80 dark:border-neutral-800/80 rounded-full px-3 py-1.5 backdrop-blur-md">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  onClick={(e) => handleLinkClick(e, link.href)}
-                  className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            {/* Right CTAs & Theme Toggle */}
-            <div className="flex items-center gap-2.5">
-              {/* Theme Switcher */}
-              <button
-                type="button"
-                onClick={() => setDarkMode(!darkMode)}
-                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="p-2 rounded-full border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white bg-neutral-100 dark:bg-neutral-900 transition-all hover:scale-105"
-              >
-                {darkMode ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} className="text-neutral-700" />}
-              </button>
-
-              {/* Primary Action Button */}
-              <button
-                type="button"
-                onClick={() => onOpenLeadModal('Header CTA')}
-                className="hidden sm:inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider text-neutral-950 bg-sky-400 hover:bg-sky-300 active:bg-sky-500 rounded-full shadow-sm hover:shadow-md hover:shadow-sky-400/25 transition-all transform hover:-translate-y-0.5"
-              >
-                <MessageCircle size={14} className="fill-current" />
-                <span>Get Free Demo</span>
-                <ArrowUpRight size={14} />
-              </button>
-
-              {/* Mobile Hamburger Button */}
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-label="Toggle mobile menu"
-                className="md:hidden p-2 rounded-lg border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-900"
-              >
-                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Drawer Navigation */}
-      {mobileMenuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-40 md:hidden bg-neutral-950/70 backdrop-blur-md pt-20 px-6 flex flex-col justify-between pb-8 animate-in fade-in duration-200"
+    <header className="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
+      <div className="mx-auto max-w-6xl pointer-events-auto">
+        <nav
+          aria-label="Primary navigation"
+          className="glass-nav rounded-2xl px-4 sm:px-5 h-16 flex items-center justify-between transition-all duration-300"
         >
-          <div className="space-y-3 pt-4">
-            <div className="text-[10px] font-mono tracking-widest uppercase text-neutral-400 mb-2">
-              Menu Navigation
-            </div>
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link.href)}
-                className="block text-2xl font-display font-semibold text-white hover:text-sky-400 transition-colors py-2 border-b border-neutral-800"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
+          {/* Logo */}
+          <Link
+            to="/"
+            className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9F36B] rounded-lg py-1"
+            aria-label="ATTIMIC Creative Studio Home"
+          >
+            {settings.logoUrl ? (
+              <img
+                src={settings.logoUrl}
+                alt={settings.brandName}
+                className="h-7 w-auto object-contain"
+              />
+            ) : (
+              <AttimicLogo size="md" />
+            )}
+          </Link>
 
-          <div className="pt-6 space-y-4">
-            <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 text-left">
-              <span className="text-xs font-mono text-sky-400 font-semibold block mb-1">
-                Zero Risk Guarantee
-              </span>
-              <p className="text-xs text-neutral-400">
-                Personalized website demo before payment. Starting ₹2,000.
-              </p>
-            </div>
+          {/* Desktop Navigation Links */}
+          <ul className="hidden lg:flex items-center gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.to} className="flex items-center">
+                <NavLink
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-sm font-medium leading-none transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[1px] ${
+                      isActive
+                        ? 'text-[var(--text-primary)] bg-[#C9F36B]/28 dark:bg-[#C9F36B]/18'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={`rounded-full bg-[#C9F36B] transition-all duration-300 ${
+                          isActive
+                            ? 'w-1.5 h-1.5 opacity-100 scale-100 ring-2 ring-[#111318]/10 dark:ring-white/10'
+                            : 'w-0 h-0 opacity-0 scale-0'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+
+          {/* Right Controls: Theme Toggle + CTA + Mobile Menu */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="w-10 h-10 rounded-xl flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-[#C9F36B]" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#111318]" />
+              )}
+            </button>
+
+            <Link
+              to="/contact"
+              className="btn-smooth group hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#111318] text-[#F5F3ED] dark:bg-[#C9F36B] dark:text-[#111318]"
+            >
+              <span>Start a Project</span>
+              <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
 
             <button
               type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenLeadModal('Mobile Menu CTA');
-              }}
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-sky-400 text-neutral-950 font-bold uppercase tracking-wider text-sm shadow-lg shadow-sky-400/20 active:scale-98 transition-all"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              className="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
             >
-              <MessageCircle size={18} className="fill-current" />
-              <span>Get My Free Website Demo</span>
-              <ArrowUpRight size={18} />
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-        </div>
-      )}
-    </>
+        </nav>
+
+        {/* Mobile Drawer */}
+        {mobileOpen && (
+          <div className="lg:hidden mt-2 glass-nav rounded-2xl p-4 space-y-2 animate-in fade-in duration-200">
+            <ul className="space-y-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#C9F36B] text-[#111318] font-semibold'
+                          : 'text-[var(--text-primary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                      }`
+                    }
+                  >
+                    <span>{item.label}</span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-2 border-t border-[var(--border-subtle)]">
+              <Link
+                to="/contact"
+                onClick={() => setMobileOpen(false)}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[#111318] text-[#F5F3ED] dark:bg-[#C9F36B] dark:text-[#111318]"
+              >
+                <span>Start a Project</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
   );
-};
+}

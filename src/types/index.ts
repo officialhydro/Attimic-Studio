@@ -1,77 +1,72 @@
-export type ProjectType = 'Attimic Concept' | 'Real Project';
+export type MediaType = 'Images' | 'Videos' | 'Others';
 
 export type IndustryCategory =
-  | 'All'
-  | 'Local Business'
-  | 'Healthcare'
-  | 'Dental'
-  | 'Restaurant'
-  | 'Real Estate'
-  | 'Beauty & Wellness'
-  | 'Fitness'
-  | 'Professional Services'
+  | 'All Projects'
   | 'E-commerce'
-  | 'Startup'
-  | 'Corporate'
-  | 'Personal Brand';
+  | 'Luxury'
+  | 'Beauty & Skincare'
+  | 'Fashion'
+  | 'Food & Restaurant'
+  | 'Lifestyle'
+  | 'Health & Fitness'
+  | 'Technology'
+  | 'Other Industries';
+
+export type ServiceType =
+  | 'Image Advertising'
+  | 'Video Advertising'
+  | 'Product Creative'
+  | 'Creative Direction';
+
+export interface GalleryAsset {
+  type: 'image' | 'video';
+  url: string;
+  alt: string;
+  caption?: string;
+}
 
 export interface PortfolioProject {
   id: string;
   title: string;
-  subtitle: string;
-  industry: string;
-  category: IndustryCategory[];
-  projectType: ProjectType;
+  brandName: string;
+  industry: Exclude<IndustryCategory, 'All Projects'>;
+  categories: Exclude<IndustryCategory, 'All Projects'>[];
+  serviceType: ServiceType;
+  mediaType: MediaType;
+  thumbnail: string;
+  thumbnailAlt: string;
+  gallery: GalleryAsset[];
   description: string;
-  primaryHighlight: string;
-  accentColor: string;
-  themeStyle: 'dark' | 'light' | 'editorial';
-  challenge: string;
-  approach: string;
-  experience: string;
-  outcome: string;
-  features: string[];
-  metrics: {
-    label: string;
-    value: string;
-  }[];
-  mockupContent: {
-    heroTitle: string;
-    heroSubtitle: string;
-    ctaText: string;
-    badgeText: string;
-    previewCards: {
-      title: string;
-      subtitle: string;
-      metric?: string;
-    }[];
-  };
-  whatsappMessage: string;
+  creativeObjectives: string[];
+  deliverables: string[];
+  tags: string[];
+  featured: boolean;
+  isDemoSample: boolean;
 }
 
 export interface ServiceItem {
   id: string;
-  title: string;
-  tagline: string;
-  description: string;
+  number: string;
+  title: ServiceType;
+  headline: string;
+  shortDescription: string;
+  detailedDescription: string;
   deliverables: string[];
-  idealFor: string;
-  turnaroundTime: string;
-  startingPrice: string;
+  visual: string;
+  visualAlt: string;
+  mediaBadge: string;
 }
 
-export interface IndustryItem {
+export interface IndustryCardItem {
   id: string;
   name: string;
-  headline: string;
-  keyChallenge: string;
-  conversionSolution: string;
-  keyTriggers: string[];
-  sampleProject: string;
+  filterCategory: IndustryCategory;
+  visual: string;
+  visualAlt: string;
+  description: string;
 }
 
 export interface FAQItem {
   question: string;
   answer: string;
-  category?: string;
 }
