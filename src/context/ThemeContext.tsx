@@ -22,7 +22,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage errors
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {

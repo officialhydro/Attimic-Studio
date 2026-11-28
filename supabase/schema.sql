@@ -65,10 +65,18 @@ create table if not exists public.projects (
   thumbnail_url text not null,
   thumbnail_alt text not null default '',
   gallery jsonb not null default '[]'::jsonb,
+  tagline text not null default '',
   description text not null,
+  creative_approach text not null default '',
   creative_objectives text[] not null default '{}',
   deliverables text[] not null default '{}',
   tags text[] not null default '{}',
+  additional_info text not null default '',
+  seo_title text not null default '',
+  seo_description text not null default '',
+  seo_image_url text not null default '',
+  previous_slugs text[] not null default '{}',
+  related_project_ids text[] not null default '{}',
   featured boolean not null default false,
   is_demo_sample boolean not null default false,
   published boolean not null default true,
@@ -413,7 +421,7 @@ values
     'project-images',
     'project-images',
     true,
-    5242880, -- 5 MB
+    26214400, -- 25 MB
     array['image/jpeg', 'image/png', 'image/webp', 'image/avif']
   ),
   (
@@ -427,7 +435,7 @@ values
     'website-assets',
     'website-assets',
     true,
-    5242880, -- 5 MB
+    10485760, -- 10 MB
     array['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/avif']
   )
 on conflict (id) do update set

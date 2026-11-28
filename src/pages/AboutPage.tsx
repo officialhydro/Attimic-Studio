@@ -9,7 +9,7 @@ export function AboutPage() {
   return (
     <>
       <PageMeta
-        title="About — ATTIMIC Creative Studio"
+        title="ATTIMIC Creative Studio"
         description="Learn about ATTIMIC Creative Studio—an independent creative studio focused on distinctive advertising creatives and visual experiences for modern brands."
         canonicalPath="/about"
       />

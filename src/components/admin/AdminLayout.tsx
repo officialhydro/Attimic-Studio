@@ -3,13 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   FolderKanban,
-  Briefcase,
-  Building2,
-  Home,
-  Info,
-  HelpCircle,
   Image as ImageIcon,
-  Settings,
   Shield,
   Sun,
   Moon,
@@ -20,28 +14,12 @@ import { AttimicLogo } from '../AttimicLogo';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 
-export type AdminTabId =
-  | 'dashboard'
-  | 'projects'
-  | 'services'
-  | 'industries'
-  | 'homepage'
-  | 'about'
-  | 'faqs'
-  | 'media'
-  | 'settings'
-  | 'account';
+export type AdminTabId = 'dashboard' | 'projects' | 'media' | 'account';
 
 export const ADMIN_TABS: Array<{ id: AdminTabId; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'projects', label: 'Projects', icon: FolderKanban },
-  { id: 'services', label: 'Services', icon: Briefcase },
-  { id: 'industries', label: 'Industries', icon: Building2 },
-  { id: 'homepage', label: 'Home', icon: Home },
-  { id: 'about', label: 'About', icon: Info },
-  { id: 'faqs', label: 'FAQs', icon: HelpCircle },
-  { id: 'media', label: 'Media', icon: ImageIcon },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'media', label: 'Media Library', icon: ImageIcon },
   { id: 'account', label: 'Account', icon: Shield },
 ];
 
@@ -128,12 +106,12 @@ export function AdminLayout({ activeTab, onSelectTab, children }: AdminLayoutPro
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
 
-      {/* Mobile Bottom Navigation (Touch-Friendly Horizontal Scrollable Bar, zero page overflow) */}
+      {/* Mobile Bottom Navigation (4-column grid tailored for Android & iOS touchscreens) */}
       <nav
         aria-label="Admin mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-[var(--border-subtle)] px-2 py-1.5 overflow-x-auto"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-[var(--border-subtle)] px-2 py-1.5"
       >
-        <div className="flex items-center gap-1 min-w-max">
+        <div className="grid grid-cols-4 gap-1 w-full max-w-md mx-auto">
           {ADMIN_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -142,14 +120,14 @@ export function AdminLayout({ activeTab, onSelectTab, children }: AdminLayoutPro
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`min-h-[44px] px-3 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`min-h-[48px] px-1.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] sm:text-[11px] font-medium transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#C9F36B] text-[#111318] font-semibold'
-                    : 'text-[var(--text-secondary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate max-w-full leading-none">{tab.label}</span>
               </button>
             );
           })}

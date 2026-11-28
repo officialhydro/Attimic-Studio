@@ -7,18 +7,13 @@ import { PageMeta } from '../../components/PageMeta';
 import { AdminLayout, type AdminTabId } from '../../components/admin/AdminLayout';
 import { DashboardModule } from './modules/DashboardModule';
 import { ProjectsModule } from './modules/ProjectsModule';
-import { ServicesModule } from './modules/ServicesModule';
-import { IndustriesModule } from './modules/IndustriesModule';
-import { HomepageModule } from './modules/HomepageModule';
-import { AboutModule } from './modules/AboutModule';
-import { FaqsModule } from './modules/FaqsModule';
 import { MediaModule } from './modules/MediaModule';
-import { SettingsModule } from './modules/SettingsModule';
 import { AccountModule } from './modules/AccountModule';
 
 export function AdminPage() {
   const { user, isAdmin, loading, signIn, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTabId>('dashboard');
+  const [projectIntent, setProjectIntent] = useState<{ mode: 'new' | 'edit'; projectId?: string } | null>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -195,16 +190,36 @@ export function AdminPage() {
         title="Admin Panel — ATTIMIC Creative Studio"
         description="ATTIMIC Creative Studio content management panel."
       />
-      <AdminLayout activeTab={activeTab} onSelectTab={setActiveTab}>
-        {activeTab === 'dashboard' && <DashboardModule onNavigate={setActiveTab} />}
-        {activeTab === 'projects' && <ProjectsModule />}
-        {activeTab === 'services' && <ServicesModule />}
-        {activeTab === 'industries' && <IndustriesModule />}
-        {activeTab === 'homepage' && <HomepageModule />}
-        {activeTab === 'about' && <AboutModule />}
-        {activeTab === 'faqs' && <FaqsModule />}
+      <AdminLayout
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          setProjectIntent(null);
+          setActiveTab(tab);
+        }}
+      >
+        {activeTab === 'dashboard' && (
+          <DashboardModule
+            onNavigate={(tab) => {
+              setProjectIntent(null);
+              setActiveTab(tab);
+            }}
+            onCreateProject={() => {
+              setProjectIntent({ mode: 'new' });
+              setActiveTab('projects');
+            }}
+            onEditProject={(projectId) => {
+              setProjectIntent({ mode: 'edit', projectId });
+              setActiveTab('projects');
+            }}
+          />
+        )}
+        {activeTab === 'projects' && (
+          <ProjectsModule
+            intent={projectIntent}
+            onClearIntent={() => setProjectIntent(null)}
+          />
+        )}
         {activeTab === 'media' && <MediaModule />}
-        {activeTab === 'settings' && <SettingsModule />}
         {activeTab === 'account' && <AccountModule />}
       </AdminLayout>
     </>

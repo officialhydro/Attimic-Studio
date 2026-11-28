@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isSupabaseConfigured } from '../lib/supabase';
 import {
   DEFAULT_ABOUT_CONTENT,
   DEFAULT_HOMEPAGE_CONTENT,
@@ -48,7 +49,7 @@ export function useProjects() {
 
 export function useProjectById(id: string | undefined) {
   const [project, setProject] = useState<PortfolioProject | null>(() =>
-    id ? portfolioProjects.find((p) => p.id === id) ?? null : null
+    !isSupabaseConfigured && id ? portfolioProjects.find((p) => p.id === id) ?? null : null
   );
   const [loading, setLoading] = useState(Boolean(id));
 
@@ -59,6 +60,10 @@ export function useProjectById(id: string | undefined) {
       return;
     }
     let active = true;
+    setLoading(true);
+    if (isSupabaseConfigured) {
+      setProject(null);
+    }
     fetchPublishedProjectById(id)
       .then((result) => {
         if (active) setProject(result);

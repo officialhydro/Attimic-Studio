@@ -83,6 +83,7 @@ function mapProjectRow(row: Record<string, unknown>): PortfolioProject {
   return {
     id: String(row.id),
     title: String(row.title),
+    tagline: typeof row.tagline === 'string' ? row.tagline : '',
     brandName: String(row.brand_name),
     industry: row.industry as Exclude<IndustryCategory, 'All Projects'>,
     categories: Array.isArray(row.categories)
@@ -94,26 +95,48 @@ function mapProjectRow(row: Record<string, unknown>): PortfolioProject {
     thumbnailAlt: String(row.thumbnail_alt || row.title),
     gallery: Array.isArray(row.gallery) ? (row.gallery as GalleryAsset[]) : [],
     description: String(row.description),
+    creativeApproach: typeof row.creative_approach === 'string' ? row.creative_approach : '',
     creativeObjectives: Array.isArray(row.creative_objectives)
       ? (row.creative_objectives as string[])
       : [],
     deliverables: Array.isArray(row.deliverables) ? (row.deliverables as string[]) : [],
     tags: Array.isArray(row.tags) ? (row.tags as string[]) : [],
+    additionalInfo: typeof row.additional_info === 'string' ? row.additional_info : '',
+    seoTitle: typeof row.seo_title === 'string' ? row.seo_title : '',
+    seoDescription: typeof row.seo_description === 'string' ? row.seo_description : '',
+    seoImageUrl: typeof row.seo_image_url === 'string' ? row.seo_image_url : '',
+    previousSlugs: Array.isArray(row.previous_slugs) ? (row.previous_slugs as string[]) : [],
+    relatedProjectIds: Array.isArray(row.related_project_ids)
+      ? (row.related_project_ids as string[])
+      : [],
     featured: Boolean(row.featured),
     isDemoSample: Boolean(row.is_demo_sample),
   };
 }
 
 function mapServiceRow(row: Record<string, unknown>): ServiceItem {
+  const id = String(row.id);
+  const rawVisual = String(row.visual_url);
+  const visual =
+    id === 'image-ad-creatives' && rawVisual === '/images/work-protein.jpg'
+      ? '/images/service-image-ads.jpg'
+      : id === 'video-ad-creatives' && rawVisual === '/images/work-perfume.jpg'
+        ? '/images/service-video-ads.jpg'
+        : id === 'product-creatives' && rawVisual === '/images/work-skincare.jpg'
+          ? '/images/service-product-creatives.jpg'
+          : id === 'social-media-creatives' && rawVisual === '/images/work-fashion.jpg'
+            ? '/images/service-social-media.jpg'
+            : rawVisual;
+
   return {
-    id: String(row.id),
+    id,
     number: String(row.number),
     title: row.title as ServiceType,
     headline: String(row.headline),
     shortDescription: String(row.short_description),
     detailedDescription: String(row.detailed_description),
     deliverables: Array.isArray(row.deliverables) ? (row.deliverables as string[]) : [],
-    visual: String(row.visual_url),
+    visual,
     visualAlt: String(row.visual_alt || row.title),
     mediaBadge: String(row.media_badge || ''),
   };
@@ -155,10 +178,27 @@ export async function fetchPublishedProjectById(id: string): Promise<PortfolioPr
     .eq('published', true)
     .maybeSingle();
 
-  if (error || !data) {
-    return portfolioProjects.find((p) => p.id === id) ?? null;
+  if (!error && data) {
+    return mapProjectRow(data);
   }
-  return mapProjectRow(data);
+
+  // Fallback: check previous_slugs for preserved old URLs after slug changes (if migration applied)
+  try {
+    const { data: redirectMatch, error: redirectError } = await supabase
+      .from('projects')
+      .select('*')
+      .contains('previous_slugs', [id])
+      .eq('published', true)
+      .maybeSingle();
+
+    if (!redirectError && redirectMatch) {
+      return mapProjectRow(redirectMatch);
+    }
+  } catch {
+    // Ignore if previous_slugs column is not yet migrated
+  }
+
+  return portfolioProjects.find((p) => p.id === id) ?? null;
 }
 
 export async function fetchPublishedServices(): Promise<ServiceItem[]> {
@@ -401,7 +441,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettingsData = {
   copyrightYear: siteConfig.copyrightYear,
   logoUrl: '',
   faviconUrl: '',
-  seoTitle: 'ATTIMIC Creative Studio — We Build Creatives That Sell',
+  seoTitle: 'ATTIMIC Creative Studio',
   seoDescription:
     'ATTIMIC is an independent creative studio specializing in advertising creatives, product visuals, video advertising, and creative direction for modern brands.',
   seoOgImageUrl: '/images/hero-campaign.jpg',

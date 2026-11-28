@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/images/logo-dark.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ATTIMIC Creative Studio — We Build Creatives That Sell</title>
-    <meta name="description" content="ATTIMIC is an independent creative studio specializing in advertising creatives, product visuals, video advertising, and creative direction for modern brands." />
+    <title>ATTIMIC Creative Studio</title>
+    <meta name="description" content="ATTIMIC is a premium creative studio serving brands and businesses across different industries. Creatives That Set the Standard." />
 
     <!-- Open Graph / Meta -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ATTIMIC Creative Studio — We Build Creatives That Sell" />
+    <meta property="og:title" content="ATTIMIC Creative Studio" />
     <meta property="og:description" content="An independent creative studio building distinctive advertising creatives and visual experiences for modern brands." />
     <meta property="og:image" content="/images/hero-campaign.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -19,12 +19,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- Prevent theme flash on initial load -->
+    <!-- Default to dark theme unless user explicitly chose light -->
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('attimic-theme');
-          if (saved === 'dark') {
+          if (saved !== 'light') {
             document.documentElement.classList.add('dark');
           }
         } catch (e) {}

@@ -77,10 +77,11 @@ export function Footer() {
               </h3>
               <ul className="space-y-2 text-sm">
                 {[
-                  { label: 'Image Advertising', to: '/services#image-advertising' },
-                  { label: 'Video Advertising', to: '/services#video-advertising' },
-                  { label: 'Product Creative', to: '/services#product-creative' },
-                  { label: 'Creative Direction', to: '/services#creative-direction' },
+                  { label: 'Image Ad Creatives', to: '/services#image-ad-creatives' },
+                  { label: 'Video Ad Creatives', to: '/services#video-ad-creatives' },
+                  { label: 'Product Creatives', to: '/services#product-creatives' },
+                  { label: 'Social Media Creatives', to: '/services#social-media-creatives' },
+                  { label: 'Customized Creatives', to: '/services#customized-creatives' },
                 ].map((service) => (
                   <li key={service.label}>
                     <Link
@@ -108,11 +109,6 @@ export function Footer() {
                     <Mail className="w-4 h-4 shrink-0 text-[#C9F36B]" />
                     <span>{settings.contactEmail}</span>
                   </a>
-                  {settings.isPlaceholderEmail && (
-                    <p className="mt-1 text-xs text-[#F5F3ED]/50">
-                      Placeholder email — configure before launch.
-                    </p>
-                  )}
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-1">

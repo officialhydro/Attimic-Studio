@@ -14,6 +14,7 @@ function requireSupabase() {
 export interface AdminProjectRecord {
   id: string;
   title: string;
+  tagline?: string;
   brand_name: string;
   industry: Exclude<IndustryCategory, 'All Projects'>;
   categories: Exclude<IndustryCategory, 'All Projects'>[];
@@ -23,13 +24,22 @@ export interface AdminProjectRecord {
   thumbnail_alt: string;
   gallery: GalleryAsset[];
   description: string;
+  creative_approach?: string;
   creative_objectives: string[];
   deliverables: string[];
   tags: string[];
+  additional_info?: string;
+  seo_title?: string;
+  seo_description?: string;
+  seo_image_url?: string;
+  previous_slugs?: string[];
+  related_project_ids?: string[];
   featured: boolean;
   is_demo_sample: boolean;
   published: boolean;
   sort_order: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export async function adminFetchAllProjects(): Promise<AdminProjectRecord[]> {
@@ -39,13 +49,64 @@ export async function adminFetchAllProjects(): Promise<AdminProjectRecord[]> {
     .select('*')
     .order('sort_order', { ascending: true });
   if (error) throw new Error(error.message);
-  return (data ?? []) as AdminProjectRecord[];
+  return ((data ?? []) as AdminProjectRecord[]).map((row) => ({
+    ...row,
+    tagline: row.tagline ?? '',
+    creative_approach: row.creative_approach ?? '',
+    additional_info: row.additional_info ?? '',
+    seo_title: row.seo_title ?? '',
+    seo_description: row.seo_description ?? '',
+    seo_image_url: row.seo_image_url ?? '',
+    previous_slugs: Array.isArray(row.previous_slugs) ? row.previous_slugs : [],
+    related_project_ids: Array.isArray(row.related_project_ids) ? row.related_project_ids : [],
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
+  }));
 }
 
 export async function adminUpsertProject(project: AdminProjectRecord): Promise<void> {
   const sb = requireSupabase();
-  const { error } = await sb.from('projects').upsert(project, { onConflict: 'id' });
-  if (error) throw new Error(error.message);
+  const { created_at: _c, updated_at: _u, ...writable } = project;
+  const { error } = await sb.from('projects').upsert(writable, { onConflict: 'id' });
+  if (error) {
+    // Graceful fallback if optional migration columns are not yet applied in Supabase
+    if (error.message.includes('column') || error.message.includes('schema cache')) {
+      const {
+        tagline: _t,
+        creative_approach: _ca,
+        additional_info: _ai,
+        seo_title: _st,
+        seo_description: _sd,
+        seo_image_url: _si,
+        previous_slugs: _ps,
+        related_project_ids: _rp,
+        ...coreProject
+      } = writable;
+      const { error: fallbackError } = await sb
+        .from('projects')
+        .upsert(coreProject, { onConflict: 'id' });
+      if (fallbackError) throw new Error(fallbackError.message);
+      return;
+    }
+    throw new Error(error.message);
+  }
+}
+
+export async function adminDuplicateProject(
+  source: AdminProjectRecord,
+  nextSortOrder: number
+): Promise<AdminProjectRecord> {
+  const copySlug = `${source.id}-copy-${Date.now().toString().slice(-5)}`;
+  const duplicate: AdminProjectRecord = {
+    ...source,
+    id: copySlug,
+    title: `${source.title} (Copy)`,
+    published: false,
+    featured: false,
+    previous_slugs: [],
+    sort_order: nextSortOrder,
+  };
+  await adminUpsertProject(duplicate);
+  return duplicate;
 }
 
 export async function adminUpdateProjectFlags(
@@ -393,50 +454,96 @@ export interface MediaLibraryItem {
   createdAt: string;
 }
 
-export async function adminListBucketMedia(bucket: StudioBucket): Promise<MediaLibraryItem[]> {
+async function listBucketPrefix(
+  bucket: StudioBucket,
+  prefix: string,
+  depth = 0
+): Promise<MediaLibraryItem[]> {
+  if (depth > 4) return [];
   const sb = requireSupabase();
-  const { data: folders, error } = await sb.storage.from(bucket).list('', {
-    limit: 100,
+  const { data, error } = await sb.storage.from(bucket).list(prefix, {
+    limit: 200,
     sortBy: { column: 'created_at', order: 'desc' },
   });
   if (error) throw new Error(error.message);
 
   const items: MediaLibraryItem[] = [];
-  for (const entry of folders ?? []) {
+  for (const entry of data ?? []) {
+    const fullPath = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.id) {
-      const { data: urlData } = sb.storage.from(bucket).getPublicUrl(entry.name);
+      const { data: urlData } = sb.storage.from(bucket).getPublicUrl(fullPath);
       items.push({
         bucket,
         name: entry.name,
-        path: entry.name,
+        path: fullPath,
         publicUrl: urlData.publicUrl,
         size: Number((entry.metadata as Record<string, unknown> | null)?.size ?? 0),
         mimeType: String((entry.metadata as Record<string, unknown> | null)?.mimetype ?? ''),
         createdAt: String(entry.created_at || ''),
       });
     } else {
-      // Folder (e.g. 'uploads')
-      const { data: nested } = await sb.storage.from(bucket).list(entry.name, {
-        limit: 100,
-        sortBy: { column: 'created_at', order: 'desc' },
-      });
-      for (const file of nested ?? []) {
-        if (!file.id) continue;
-        const fullPath = `${entry.name}/${file.name}`;
-        const { data: urlData } = sb.storage.from(bucket).getPublicUrl(fullPath);
-        items.push({
-          bucket,
-          name: file.name,
-          path: fullPath,
-          publicUrl: urlData.publicUrl,
-          size: Number((file.metadata as Record<string, unknown> | null)?.size ?? 0),
-          mimeType: String((file.metadata as Record<string, unknown> | null)?.mimetype ?? ''),
-          createdAt: String(file.created_at || ''),
-        });
-      }
+      const nested = await listBucketPrefix(bucket, fullPath, depth + 1);
+      items.push(...nested);
     }
   }
   return items;
+}
+
+export async function adminListBucketMedia(bucket: StudioBucket): Promise<MediaLibraryItem[]> {
+  const items = await listBucketPrefix(bucket, '');
+  return items.sort(
+    (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+  );
+}
+
+export async function adminListAllMedia(): Promise<MediaLibraryItem[]> {
+  const buckets: StudioBucket[] = ['project-images', 'project-videos', 'website-assets'];
+  const results = await Promise.all(buckets.map((b) => adminListBucketMedia(b)));
+  return results
+    .flat()
+    .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+}
+
+export async function adminRenameMedia(
+  bucket: StudioBucket,
+  oldPath: string,
+  newFileName: string
+): Promise<string> {
+  const sb = requireSupabase();
+  const cleanFileName = newFileName.trim().replace(/[^a-zA-Z0-9._-]/g, '-').toLowerCase();
+  if (!cleanFileName) throw new Error('Filename cannot be empty.');
+  const parts = oldPath.split('/');
+  parts[parts.length - 1] = cleanFileName;
+  const newPath = parts.join('/');
+  if (newPath === oldPath) return oldPath;
+
+  const { error } = await sb.storage.from(bucket).move(oldPath, newPath);
+  if (error) throw new Error(error.message);
+  return newPath;
+}
+
+export function getMediaUsageMap(
+  projects: AdminProjectRecord[]
+): Record<string, Array<{ id: string; title: string; published: boolean }>> {
+  const usage: Record<string, Array<{ id: string; title: string; published: boolean }>> = {};
+  const addRef = (url: string | undefined, proj: AdminProjectRecord) => {
+    const clean = url?.trim();
+    if (!clean) return;
+    if (!usage[clean]) usage[clean] = [];
+    if (!usage[clean].some((p) => p.id === proj.id)) {
+      usage[clean].push({ id: proj.id, title: proj.title, published: proj.published });
+    }
+  };
+
+  for (const proj of projects) {
+    addRef(proj.thumbnail_url, proj);
+    addRef(proj.seo_image_url, proj);
+    for (const asset of proj.gallery ?? []) {
+      addRef(asset.url, proj);
+      addRef(asset.thumbnailUrl, proj);
+    }
+  }
+  return usage;
 }
 
 export async function adminDeleteMedia(bucket: StudioBucket, path: string): Promise<void> {

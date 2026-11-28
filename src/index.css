@@ -108,6 +108,34 @@
   transform: translateY(0) scale(0.98);
 }
 
+/* Smooth right-to-left continuous marquee for Industries */
+@keyframes marquee-rtl {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: marquee-rtl 36s linear infinite;
+}
+
+.animate-marquee-rtl:hover {
+  animation-play-state: paused;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Subtle reveal animation */
 .reveal-base {
   opacity: 0;
@@ -141,6 +169,9 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .animate-marquee-rtl {
+    animation: none;
   }
   * {
     animation-duration: 0.01ms !important;

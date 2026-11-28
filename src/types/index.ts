@@ -13,6 +13,11 @@ export type IndustryCategory =
   | 'Other Industries';
 
 export type ServiceType =
+  | 'Image Ad Creatives'
+  | 'Video Ad Creatives'
+  | 'Product Creatives'
+  | 'Social Media Creatives'
+  | 'Customized Creatives'
   | 'Image Advertising'
   | 'Video Advertising'
   | 'Product Creative'
@@ -23,11 +28,13 @@ export interface GalleryAsset {
   url: string;
   alt: string;
   caption?: string;
+  thumbnailUrl?: string;
 }
 
 export interface PortfolioProject {
   id: string;
   title: string;
+  tagline?: string;
   brandName: string;
   industry: Exclude<IndustryCategory, 'All Projects'>;
   categories: Exclude<IndustryCategory, 'All Projects'>[];
@@ -37,9 +44,16 @@ export interface PortfolioProject {
   thumbnailAlt: string;
   gallery: GalleryAsset[];
   description: string;
+  creativeApproach?: string;
   creativeObjectives: string[];
   deliverables: string[];
   tags: string[];
+  additionalInfo?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoImageUrl?: string;
+  previousSlugs?: string[];
+  relatedProjectIds?: string[];
   featured: boolean;
   isDemoSample: boolean;
 }

@@ -9,10 +9,11 @@ import { submitContactInquiry } from '../lib/contentService';
 import { useWebsiteSettings } from '../hooks/useStudioData';
 
 const SERVICE_OPTIONS = [
-  'Image Advertising',
-  'Video Advertising',
-  'Product Creative',
-  'Creative Direction',
+  'Image Ad Creatives',
+  'Video Ad Creatives',
+  'Product Creatives',
+  'Social Media Creatives',
+  'Customized Creatives',
   'Multiple Services',
   'Other',
 ];
@@ -59,7 +60,7 @@ export function ContactPage() {
     websiteOrSocial: '',
     serviceRequired: SERVICE_OPTIONS.includes(preselectedService)
       ? preselectedService
-      : 'Image Advertising',
+      : 'Image Ad Creatives',
     budget: '$1,000 – $3,000',
     customBudget: '',
     timeline: 'Standard (2–4 weeks)',
@@ -219,8 +220,8 @@ export function ContactPage() {
   return (
     <>
       <PageMeta
-        title="Contact — ATTIMIC Creative Studio"
-        description="Start a project with ATTIMIC Creative Studio. Share your brand, goals, and timeline for advertising creatives, product visuals, or creative direction."
+        title="ATTIMIC Creative Studio"
+        description="Start a project with ATTIMIC Creative Studio. Share your brand, goals, and timeline for advertising creatives, product visuals, or customized creative direction."
         canonicalPath="/contact"
       />
 
@@ -517,11 +518,6 @@ export function ContactPage() {
                   <Mail className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" />
                   <span>{settings.contactEmail}</span>
                 </a>
-                {settings.isPlaceholderEmail && (
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    Placeholder email — update in Website Settings before production.
-                  </p>
-                )}
               </div>
 
               <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
