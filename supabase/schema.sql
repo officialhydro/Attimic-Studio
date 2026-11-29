@@ -38,6 +38,8 @@ as $$
   );
 $$;
 
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- Updated-at trigger helper
 create or replace function public.set_updated_at()
 returns trigger

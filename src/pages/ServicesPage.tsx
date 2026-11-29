@@ -6,12 +6,13 @@ import { Reveal } from '../components/Reveal';
 import { SectionDivider } from '../components/SectionDivider';
 import { FaqSection } from '../components/FaqSection';
 import { FinalCTA } from '../components/FinalCTA';
-import { useServices, useIndustries } from '../hooks/useStudioData';
+import { useServices, useIndustries, useProjects } from '../hooks/useStudioData';
 import { servicesData as fallbackServices } from '../data/servicesData';
 
 export function ServicesPage() {
   const { data: services } = useServices();
   const { data: industries } = useIndustries();
+  const { data: projects } = useProjects();
 
   const [whatWeCanCreateOpen, setWhatWeCanCreateOpen] = useState(false);
 
@@ -72,6 +73,29 @@ export function ServicesPage() {
   const stopDragging = () => {
     isDraggingRef.current = false;
   };
+
+  const usedIndustryImages = new Set<string>();
+  const resolvedIndustries = industries.map((ind) => {
+    const catLower = ind.filterCategory.toLowerCase();
+    const nameLower = ind.name.toLowerCase();
+    const candidates = projects.filter(
+      (p) =>
+        p.thumbnail &&
+        (p.industry.toLowerCase() === catLower ||
+          p.categories.some((c) => c.toLowerCase() === catLower) ||
+          p.industry.toLowerCase() === nameLower)
+    );
+    const preferred =
+      candidates.find((p) => !usedIndustryImages.has(p.thumbnail)) ?? candidates[0];
+    if (preferred?.thumbnail) {
+      usedIndustryImages.add(preferred.thumbnail);
+    }
+    return {
+      ...ind,
+      visual: preferred?.thumbnail || ind.visual,
+      visualAlt: preferred?.thumbnailAlt || ind.visualAlt,
+    };
+  });
 
   const standardServices = services.filter((s) => s.id !== 'customized-creatives').slice(0, 4);
   const flagshipService =
@@ -351,7 +375,7 @@ export function ServicesPage() {
           }}
           className="flex gap-4 sm:gap-5 px-4 sm:px-6 overflow-x-auto no-scrollbar cursor-grab active:cursor-grabbing select-none"
         >
-          {[...industries, ...industries].map((ind, idx) => (
+          {[...resolvedIndustries, ...resolvedIndustries].map((ind, idx) => (
             <Link
               key={`${ind.id}-${idx}`}
               to={`/work?industry=${encodeURIComponent(ind.filterCategory)}`}

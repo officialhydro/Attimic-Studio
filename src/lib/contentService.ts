@@ -161,7 +161,11 @@ export async function fetchPublishedProjects(): Promise<PortfolioProject[]> {
     .eq('published', true)
     .order('sort_order', { ascending: true });
 
-  if (error || !data || data.length === 0) {
+  if (error) {
+    console.error('[ATTIMIC] Failed to fetch published projects from Supabase:', error.message);
+    return portfolioProjects;
+  }
+  if (!data || data.length === 0) {
     return portfolioProjects;
   }
   return data.map(mapProjectRow);
