@@ -44,7 +44,10 @@ function useAsyncData<T>(fetcher: () => Promise<T>, initialValue: T) {
 }
 
 export function useProjects() {
-  return useAsyncData<PortfolioProject[]>(fetchPublishedProjects, portfolioProjects);
+  return useAsyncData<PortfolioProject[]>(
+    fetchPublishedProjects,
+    isSupabaseConfigured ? [] : portfolioProjects
+  );
 }
 
 export function useProjectById(id: string | undefined) {
